@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Appointments - MediCore HMS{% endblock %}
+{% block page_title %}Appointment Management{% endblock %}
+
+{% block content %}
+<div class="data-card">
+    <div class="data-card-header">
+        <h5><i class="fas fa-calendar-alt me-2" style="color:#f59e0b;"></i> Appointments <span class="badge bg-warning text-dark ms-1">{{ appointments.count }}</span></h5>
+        <div class="d-flex gap-2 flex-wrap">
+            <form class="d-flex gap-2 flex-wrap" method="get">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search..." class="form-control form-control-sm" style="min-width:160px;">
+                <select name="status" class="form-select form-select-sm" style="min-width:130px;">
+                    <option value="">All Status</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="date" value="{{ date_filter }}" class="form-control form-control-sm" style="min-width:140px;">
+                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-filter"></i></button>
+                <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </form>
+            <a href="{% url 'appointment_create' %}" class="btn btn-warning btn-sm text-dark"><i class="fas fa-calendar-plus me-1"></i> Schedule</a>
+        </div>
+    </div>
+    {% if appointments %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">{{ appt.patient.get_full_name }}</div>
+                        <div style="font-size:12px; color:#94a3b8;">{{ appt.patient.patient_id }}</div>
+                    </td>
+                    <td>{{ appt.doctor.get_full_name }}</td>
+                    <td>
+                        <span {% if appt.date == today %}style="color:#059669; font-weight:600;"{% endif %}>
+                            {{ appt.date|date:"d M Y" }}
+                            {% if appt.date == today %}<span class="badge" style="background:#dcfce7; color:#15803d; font-size:10px;">Today</span>{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ appt.time|time:"H:i" }}</td>
+                    <td style="font-size:13px;">{{ appt.get_appointment_type_display }}</td>
+                    <td><span class="badge status-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-sm" style="background:#eff6ff; color:#1d4ed8; padding:4px 10px;"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'appointment_edit' appt.pk %}" class="btn btn-sm" style="background:#f0fdf4; color:#15803d; padding:4px 10px;"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'appointment_delete' appt.pk %}" class="btn btn-sm" style="background:#fff1f2; color:#be123c; padding:4px 10px;"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-calendar-times fa-4x mb-3" style="color:#e2e8f0;"></i>
+        <h5 class="text-muted">No appointments found</h5>
+        <a href="{% url 'appointment_create' %}" class="btn btn-warning text-dark">Schedule Appointment</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Patients - MediCore HMS{% endblock %}
+{% block page_title %}Patient Management{% endblock %}
+
+{% block content %}
+<div class="data-card">
+    <div class="data-card-header">
+        <h5><i class="fas fa-users me-2" style="color:#0a6ebd;"></i> All Patients <span class="badge bg-primary ms-1">{{ patients.count }}</span></h5>
+        <div class="d-flex gap-2">
+            <form class="d-flex gap-2" method="get">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search patients..." class="form-control form-control-sm" style="min-width:220px;">
+                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+                {% if query %}<a href="{% url 'patient_list' %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></a>{% endif %}
+            </form>
+            <a href="{% url 'patient_create' %}" class="btn btn-primary btn-sm"><i class="fas fa-user-plus me-1"></i> Register Patient</a>
+        </div>
+    </div>
+    {% if patients %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Name</th>
+                    <th>Age / Gender</th>
+                    <th>Blood Group</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td><span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:12px;">{{ patient.patient_id }}</span></td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px; flex-shrink:0;">{{ patient.first_name|first }}</div>
+                            <div>
+                                <div style="font-weight:600;">{{ patient.get_full_name }}</div>
+                                <div style="font-size:12px; color:#94a3b8;">{{ patient.email|default:"—" }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ patient.age }} yrs / {{ patient.get_gender_display }}</td>
+                    <td>
+                        {% if patient.blood_group %}
+                        <span class="badge" style="background:#fee2e2; color:#991b1b;">{{ patient.blood_group }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ patient.phone }}</td>
+                    <td>{{ patient.email|default:"—" }}</td>
+                    <td style="font-size:13px; color:#94a3b8;">{{ patient.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-sm" style="background:#eff6ff; color:#1d4ed8; padding:4px 10px;" title="View"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-sm" style="background:#f0fdf4; color:#15803d; padding:4px 10px;" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-sm" style="background:#fff1f2; color:#be123c; padding:4px 10px;" title="Delete"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-users fa-4x mb-3" style="color:#e2e8f0;"></i>
+        <h5 class="text-muted">No patients found</h5>
+        {% if query %}<p class="text-muted">Try a different search term.</p>{% endif %}
+        <a href="{% url 'patient_create' %}" class="btn btn-primary">Register First Patient</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Prescription #{{ prescription.pk }} - MediCore HMS{% endblock %}
+{% block page_title %}Prescription Detail{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="form-card">
+            <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="fas fa-prescription-bottle-alt fa-2x" style="color:#7e22ce;"></i>
+                        <div>
+                            <h4 style="margin:0; font-weight:700;">Prescription #{{ prescription.pk }}</h4>
+                            <div style="font-size:13px; color:#94a3b8;">Issued: {{ prescription.issued_date|date:"d M Y" }}{% if prescription.valid_until %} · Valid until: {{ prescription.valid_until|date:"d M Y" }}{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'prescription_edit' prescription.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit me-1"></i> Edit</a>
+                    <a href="{% url 'prescription_delete' prescription.pk %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i> Delete</a>
+                </div>
+            </div>
+
+            <!-- Patient & Doctor -->
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <a href="{% url 'patient_detail' prescription.patient.pk %}" class="text-decoration-none">
+                        <div class="d-flex align-items-center gap-3 p-3" style="background:#eff6ff; border-radius:10px;">
+                            <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">{{ prescription.patient.first_name|first }}</div>
+                            <div>
+                                <div style="font-size:11px; color:#64748b; text-transform:uppercase; font-weight:600;">Patient</div>
+                                <div style="font-weight:600; color:#1e293b;">{{ prescription.patient.get_full_name }}</div>
+                                <div style="font-size:13px; color:#64748b;">{{ prescription.patient.patient_id }}</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{% url 'doctor_detail' prescription.doctor.pk %}" class="text-decoration-none">
+                        <div class="d-flex align-items-center gap-3 p-3" style="background:#f0fdf4; border-radius:10px;">
+                            <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#0f766e,#0d9488); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">{{ prescription.doctor.first_name|first }}</div>
+                            <div>
+                                <div style="font-size:11px; color:#64748b; text-transform:uppercase; font-weight:600;">Prescribing Doctor</div>
+                                <div style="font-weight:600; color:#1e293b;">{{ prescription.doctor.get_full_name }}</div>
+                                <div style="font-size:13px; color:#64748b;">{{ prescription.doctor.specialization }}</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagnosis -->
+    <div class="col-md-5">
+        <div class="form-card h-100">
+            <h6 style="font-weight:700; margin-bottom:12px;"><i class="fas fa-diagnoses me-2" style="color:#0a6ebd;"></i> Diagnosis & Notes</h6>
+            <div class="mb-3">
+                <div class="info-label">Diagnosis</div>
+                <div class="info-value">{{ prescription.diagnosis }}</div>
+            </div>
+            {% if prescription.notes %}
+            <div>
+                <div class="info-label">Additional Notes</div>
+                <div class="info-value">{{ prescription.notes }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Medications -->
+    <div class="col-md-7">
+        <div class="form-card h-100">
+            <h6 style="font-weight:700; margin-bottom:16px;"><i class="fas fa-pills me-2" style="color:#7e22ce;"></i> Prescribed Medications ({{ prescription.medications.count }})</h6>
+            {% for med in prescription.medications.all %}
+            <div class="medication-row">
+                <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+                    <div>
+                        <div style="font-weight:700; font-size:15px; color:#1e293b;">{{ med.medicine_name }}</div>
+                        <div class="d-flex gap-2 mt-1 flex-wrap">
+                            <span class="badge" style="background:#e0e7ff; color:#3730a3;">{{ med.dosage }}</span>
+                            <span class="badge" style="background:#f0fdf4; color:#15803d;">{{ med.get_frequency_display }}</span>
+                            <span class="badge" style="background:#fff7ed; color:#c2410c;">{{ med.get_route_display }}</span>
+                        </div>
+                    </div>
+                    <span class="badge" style="background:#fdf4ff; color:#7e22ce;">{{ med.duration }}</span>
+                </div>
+                {% if med.instructions %}
+                <div class="mt-2" style="font-size:13px; color:#64748b;"><i class="fas fa-info-circle me-1"></i>{{ med.instructions }}</div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center py-4 text-muted">No medications listed.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

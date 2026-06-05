@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - MediCore HMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="icon-box" style="background:#dbeafe;"><i class="fas fa-users" style="color:#1d4ed8;"></i></div>
+            <div class="stat-number">{{ total_patients }}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="icon-box" style="background:#dcfce7;"><i class="fas fa-user-md" style="color:#15803d;"></i></div>
+            <div class="stat-number">{{ total_doctors }}</div>
+            <div class="stat-label">Total Doctors</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="icon-box" style="background:#fef9c3;"><i class="fas fa-calendar-check" style="color:#ca8a04;"></i></div>
+            <div class="stat-number">{{ today_appointments }}</div>
+            <div class="stat-label">Today's Appointments</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="icon-box" style="background:#fce7f3;"><i class="fas fa-prescription-bottle-alt" style="color:#be185d;"></i></div>
+            <div class="stat-number">{{ total_prescriptions }}</div>
+            <div class="stat-label">Prescriptions Issued</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div style="background:#fff; border-radius:14px; padding:16px 20px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <h6 class="mb-1" style="font-weight:700; color:#1e293b;">Quick Actions</h6>
+                    <p class="mb-0" style="font-size:13px; color:#64748b;">Common tasks at your fingertips</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'patient_create' %}" class="btn btn-primary btn-sm"><i class="fas fa-user-plus me-1"></i> New Patient</a>
+                    <a href="{% url 'appointment_create' %}" class="btn btn-sm" style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0;"><i class="fas fa-calendar-plus me-1"></i> Schedule</a>
+                    <a href="{% url 'prescription_create' %}" class="btn btn-sm" style="background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff;"><i class="fas fa-file-medical me-1"></i> Prescription</a>
+                    <a href="{% url 'doctor_create' %}" class="btn btn-sm" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;"><i class="fas fa-plus me-1"></i> Add Doctor</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Today's Appointments -->
+    <div class="col-lg-7">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="fas fa-calendar-day me-2" style="color:#f59e0b;"></i> Today's Appointments</h5>
+                <a href="{% url 'appointment_list' %}?date={{ today }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            {% if today_appts %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in today_appts %}
+                        <tr onclick="window.location='{% url 'appointment_detail' appt.pk %}'" style="cursor:pointer;">
+                            <td>
+                                <div style="font-weight:600;">{{ appt.patient.get_full_name }}</div>
+                                <div style="font-size:12px; color:#94a3b8;">{{ appt.patient.patient_id }}</div>
+                            </td>
+                            <td>{{ appt.doctor.get_full_name }}</td>
+                            <td><span class="badge bg-light text-dark">{{ appt.time|time:"H:i" }}</span></td>
+                            <td>{{ appt.get_appointment_type_display }}</td>
+                            <td><span class="badge status-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x mb-3" style="color:#e2e8f0;"></i>
+                <p class="text-muted">No appointments scheduled for today.</p>
+                <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-sm">Schedule Now</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Recent Patients -->
+    <div class="col-lg-5">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="fas fa-user-injured me-2" style="color:#0a6ebd;"></i> Recent Patients</h5>
+                <a href="{% url 'patient_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div style="padding: 8px 0;">
+                {% for patient in recent_patients %}
+                <a href="{% url 'patient_detail' patient.pk %}" class="text-decoration-none">
+                    <div style="padding:12px 20px; display:flex; align-items:center; gap:14px; transition:background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+                        <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:15px; flex-shrink:0;">
+                            {{ patient.first_name|first }}
+                        </div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-weight:600; color:#1e293b; font-size:14px;">{{ patient.get_full_name }}</div>
+                            <div style="font-size:12px; color:#94a3b8;">{{ patient.patient_id }} · Age {{ patient.age }} · {{ patient.get_gender_display }}</div>
+                        </div>
+                        <span class="badge" style="background:#eff6ff; color:#1d4ed8;">{{ patient.blood_group|default:"—" }}</span>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x mb-3" style="color:#e2e8f0;"></i>
+                    <p class="text-muted">No patients registered yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

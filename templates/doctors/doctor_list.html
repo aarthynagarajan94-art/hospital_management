@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Doctors - MediCore HMS{% endblock %}
+{% block page_title %}Doctor Management{% endblock %}
+
+{% block content %}
+<div class="data-card">
+    <div class="data-card-header">
+        <h5><i class="fas fa-user-md me-2" style="color:#15803d;"></i> All Doctors <span class="badge bg-success ms-1">{{ doctors.count }}</span></h5>
+        <div class="d-flex gap-2 flex-wrap">
+            <form class="d-flex gap-2" method="get">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search doctors..." class="form-control form-control-sm" style="min-width:180px;">
+                <select name="specialization" class="form-select form-select-sm" style="min-width:160px;">
+                    <option value="">All Specializations</option>
+                    {% for spec in specializations %}
+                    <option value="{{ spec.pk }}" {% if spec_filter == spec.pk|stringformat:"s" %}selected{% endif %}>{{ spec.name }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            <a href="{% url 'doctor_create' %}" class="btn btn-success btn-sm"><i class="fas fa-plus me-1"></i> Add Doctor</a>
+        </div>
+    </div>
+    {% if doctors %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Doctor ID</th>
+                    <th>Name</th>
+                    <th>Specialization</th>
+                    <th>Qualification</th>
+                    <th>Experience</th>
+                    <th>Consultation Fee</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doctor in doctors %}
+                <tr>
+                    <td><span class="badge" style="background:#f0fdf4; color:#15803d;">{{ doctor.doctor_id }}</span></td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#0f766e,#0d9488); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px;">{{ doctor.first_name|first }}</div>
+                            <div>
+                                <div style="font-weight:600;">{{ doctor.get_full_name }}</div>
+                                <div style="font-size:12px; color:#94a3b8;">{{ doctor.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ doctor.specialization }}</td>
+                    <td>{{ doctor.qualification }}</td>
+                    <td>{{ doctor.experience_years }} yrs</td>
+                    <td>${{ doctor.consultation_fee }}</td>
+                    <td>
+                        {% if doctor.is_available %}
+                        <span class="badge" style="background:#dcfce7; color:#15803d;">Available</span>
+                        {% else %}
+                        <span class="badge" style="background:#fee2e2; color:#991b1b;">Unavailable</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-sm" style="background:#eff6ff; color:#1d4ed8; padding:4px 10px;"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-sm" style="background:#f0fdf4; color:#15803d; padding:4px 10px;"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'doctor_delete' doctor.pk %}" class="btn btn-sm" style="background:#fff1f2; color:#be123c; padding:4px 10px;"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-user-md fa-4x mb-3" style="color:#e2e8f0;"></i>
+        <h5 class="text-muted">No doctors found</h5>
+        <a href="{% url 'doctor_create' %}" class="btn btn-success">Add First Doctor</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

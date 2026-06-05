@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block page_title %}Delete Appointment{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<div class="form-card text-center">
+    <div style="width:64px; height:64px; background:#fee2e2; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;"><i class="fas fa-exclamation-triangle fa-2x" style="color:#dc2626;"></i></div>
+    <h4 class="mb-2" style="font-weight:700;">Delete Appointment?</h4>
+    <p class="text-muted mb-4">Appointment for <strong>{{ appointment.patient.get_full_name }}</strong> with <strong>{{ appointment.doctor.get_full_name }}</strong> on {{ appointment.date|date:"d M Y" }}.</p>
+    <div class="d-flex gap-3 justify-content-center">
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+        <form method="post" style="display:inline;">{% csrf_token %}<button type="submit" class="btn btn-danger px-4">Yes, Delete</button></form>
+    </div>
+</div>
+</div></div>
+{% endblock %}
